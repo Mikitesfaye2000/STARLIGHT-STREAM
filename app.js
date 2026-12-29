@@ -1,4 +1,4 @@
-const films=[
+const films = [
 {id:1,title:"Beyond the Horizon",genre:"Adventure",year:2025,language:"English",tone:"#304b69",mark:"航",tag:"FEATURED",synopsis:"A small crew sets out beyond familiar borders, discovering that the greatest journey is the one that changes how they see home."},
 {id:2,title:"The Quiet Promise",genre:"Drama",year:2024,language:"Amharic",tone:"#75544c",mark:"Ա",tag:"DRAMA",synopsis:"Two generations confront an old promise and the difficult choices that shaped their family."},
 {id:3,title:"Orbit Unknown",genre:"Sci-Fi",year:2026,language:"Korean",tone:"#354c70",mark:"星",tag:"SCI-FI",synopsis:"A distant signal challenges a research crew's understanding of space, time, and human connection."},
@@ -10,32 +10,70 @@ const films=[
 {id:9,title:"Midnight in the City",genre:"Drama",year:2025,language:"German",tone:"#493d55",mark:"夜",tag:"NEW",synopsis:"Over one restless night, strangers share small moments that alter the direction of their lives."},
 {id:10,title:"Across the Wild",genre:"Adventure",year:2026,language:"English",tone:"#4d624a",mark:"山",tag:"NEW",synopsis:"A young traveller crosses remote terrain and discovers unexpected allies along the way."},
 {id:11,title:"The Deep Signal",genre:"Sci-Fi",year:2024,language:"French",tone:"#31536a",mark:"◉",tag:"SCI-FI",synopsis:"A deep-sea research station detects a repeating pulse beneath the ocean floor."},
-{id:12,title:"Voices of the Valley",genre:"Documentary",year:2025,language:"Amharic",tone:"#796044",mark:"V",tag:"DOCUMENTARY",synopsis:"Musicians, farmers, and storytellers preserve the living memory of a mountain valley."}];
-const catalog=document.querySelector("#catalog"),watchlist=document.querySelector("#watchlist"),search=document.querySelector("#search"),rail=document.querySelector("#trending-rail");
-let genre="All",saved=JSON.parse(localStorage.getItem("starlight-watchlist")||"[]"),activeFilm=null;
-function card(f){return `<article class="film-card"><div class="poster poster-clickable" role="button" tabindex="0" aria-label="Open ${f.title}" data-play="${f.id}" data-mark="${f.mark}" style="--tone:${f.tone}"><span>${f.title}</span></div><div class="film-info"><h3>${f.title}</h3><div class="meta">${f.genre} · ${f.year} · ${f.language}</div><div class="card-actions"><button class="watch" data-play="${f.id}">View details</button><button data-save="${f.id}">${saved.includes(f.id)?"✓ Saved":"+ My List"}</button></div></div></article>`}
-function render(){const q=search.value.toLowerCase();const found=films.filter(f=>(genre==="All"||f.genre===genre)&&f.title.toLowerCase().includes(q));catalog.innerHTML=found.map(card).join("")||'<p class="empty">No matching titles found. Try another search.</p>';watchlist.innerHTML=films.filter(f=>saved.includes(f.id)).map(card).join("")||'<p class="empty">Your list is empty. Save a title to find it here.</p>'}
-function openDetails(f){activeFilm=f;document.querySelector("#player-title").textContent=f.title;document.querySelector("#detail-kicker").textContent=f.tag+" · "+f.year;document.querySelector("#detail-meta").textContent=f.genre+"  /  Original catalogue language: "+f.language;document.querySelector("#detail-synopsis").textContent=f.synopsis;const poster=document.querySelector("#detail-poster");poster.style.setProperty("--tone",f.tone);poster.dataset.mark=f.mark;poster.textContent=f.title;document.querySelector("#preview-wrap").hidden=true;const video=document.querySelector("#preview-video");video.pause();video.currentTime=0;document.querySelector("#detail-save").textContent=saved.includes(f.id)?"✓ Saved to My List":"+ Add to My List";document.querySelector("#player-dialog").showModal()}
-rail.innerHTML=films.slice(0,4).map(f=>`<article class="feature-card" data-mark="${f.mark}" style="--tone:${f.tone}"><div><small>${f.tag} · ${f.year}</small><h3>${f.title}</h3><p>${f.genre} &nbsp;·&nbsp; ${f.language}</p><button class="rail-details" data-play="${f.id}">View details</button></div></article>`).join("");
-document.addEventListener("keydown",e=>{const p=e.target.closest(".poster-clickable");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();p.click()}});
-document.addEventListener("click",e=>{const s=e.target.closest("[data-save]"),p=e.target.closest("[data-play]");if(s){const id=Number(s.dataset.save);saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];localStorage.setItem("starlight-watchlist",JSON.stringify(saved));render()}if(p){const f=films.find(x=>x.id===Number(p.dataset.play));if(f)openDetails(f)}});
-document.querySelector("#detail-save").addEventListener("click",()=>{if(!activeFilm)return;const id=activeFilm.id;saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];localStorage.setItem("starlight-watchlist",JSON.stringify(saved));document.querySelector("#detail-save").textContent=saved.includes(id)?"✓ Saved to My List":"+ Add to My List";render()});
-document.querySelector("#play-preview").addEventListener("click",()=>{const wrap=document.querySelector("#preview-wrap");const video=document.querySelector("#preview-video");const status=document.querySelector("#preview-status");wrap.hidden=false;status.textContent="Loading sample video…";video.load();video.play().then(()=>{status.textContent="Playing sample video."}).catch(err=>{status.textContent="Playback could not start. Check your connection, then press the video play button again.";console.warn("STARLIGHT preview playback:",err)})});
-const previewVideo=document.querySelector("#preview-video");previewVideo.addEventListener("waiting",()=>{document.querySelector("#preview-status").textContent="Buffering… please wait."});previewVideo.addEventListener("playing",()=>{document.querySelector("#preview-status").textContent="Playing sample video."});previewVideo.addEventListener("error",()=>{document.querySelector("#preview-status").textContent="The sample video could not load. The external video host may be blocked or unreachable on this connection."});
-document.querySelector("#close-player").addEventListener("click",()=>{document.querySelector("#preview-video").pause();document.querySelector("#player-dialog").close()});
-document.querySelector("#player-dialog").addEventListener("close",()=>document.querySelector("#preview-video").pause());
-search.addEventListener("input",render);document.querySelector("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-genre]");if(!b)return;genre=b.dataset.genre;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});render();
-
-const playerRoot=document.querySelector("#starlight-player");
-const formatTime=t=>{if(!Number.isFinite(t))return "0:00";const m=Math.floor(t/60),s=Math.floor(t%60);return m+":"+(s<10?"0":"")+s};
-const seek=document.querySelector("#player-seek"),playBtn=document.querySelector("#player-play"),volume=document.querySelector("#player-volume"),muteBtn=document.querySelector("#player-mute"),speed=document.querySelector("#player-speed");
-function syncPlayer(){document.querySelector("#player-current").textContent=formatTime(previewVideo.currentTime);document.querySelector("#player-duration").textContent=formatTime(previewVideo.duration);if(Number.isFinite(previewVideo.duration)&&previewVideo.duration>0)seek.value=String(Math.round(previewVideo.currentTime/previewVideo.duration*1000));playBtn.textContent=previewVideo.paused?"▶":"Ⅱ";muteBtn.textContent=(previewVideo.muted||previewVideo.volume===0)?"🔇":"🔊"}
-playBtn.addEventListener("click",()=>{if(previewVideo.paused)previewVideo.play().catch(()=>{});else previewVideo.pause()});
-document.querySelector("#player-back").addEventListener("click",()=>{previewVideo.currentTime=Math.max(0,previewVideo.currentTime-10)});
-document.querySelector("#player-forward").addEventListener("click",()=>{previewVideo.currentTime=Math.min(previewVideo.duration||Infinity,previewVideo.currentTime+10)});
-seek.addEventListener("input",()=>{if(Number.isFinite(previewVideo.duration))previewVideo.currentTime=Number(seek.value)/1000*previewVideo.duration});
-volume.addEventListener("input",()=>{previewVideo.volume=Number(volume.value);previewVideo.muted=previewVideo.volume===0;syncPlayer()});
-muteBtn.addEventListener("click",()=>{previewVideo.muted=!previewVideo.muted;syncPlayer()});
-speed.addEventListener("change",()=>{previewVideo.playbackRate=Number(speed.value)});
-document.querySelector("#player-fullscreen").addEventListener("click",()=>{if(document.fullscreenElement){document.exitFullscreen?.()}else if(playerRoot.requestFullscreen){playerRoot.requestFullscreen().catch(()=>{})}else if(previewVideo.webkitEnterFullscreen){previewVideo.webkitEnterFullscreen()}});
-["timeupdate","loadedmetadata","durationchange","play","pause","volumechange","ended"].forEach(ev=>previewVideo.addEventListener(ev,syncPlayer));
+{id:12,title:"Voices of the Valley",genre:"Documentary",year:2025,language:"Amharic",tone:"#796044",mark:"V",tag:"DOCUMENTARY",synopsis:"Musicians, farmers, and storytellers preserve the living memory of a mountain valley."}
+];
+const catalog=document.querySelector("#catalog");
+const watchlist=document.querySelector("#watchlist");
+const search=document.querySelector("#search");
+const rail=document.querySelector("#trending-rail");
+let genre="All";
+let saved=[];
+try{saved=JSON.parse(localStorage.getItem("starlight-watchlist")||"[]");if(!Array.isArray(saved))saved=[];}catch(e){saved=[];}
+let activeFilm=null;
+function card(f){return '<article class="film-card"><div class="poster poster-clickable" role="button" tabindex="0" aria-label="Open '+f.title+'" data-play="'+f.id+'" data-mark="'+f.mark+'" style="--tone:'+f.tone+'"><span>'+f.title+'</span></div><div class="film-info"><h3>'+f.title+'</h3><div class="meta">'+f.genre+' · '+f.year+' · '+f.language+'</div><div class="card-actions"><button class="watch" data-play="'+f.id+'">View details</button><button data-save="'+f.id+'">'+(saved.includes(f.id)?"✓ Saved":"+ My List")+'</button></div></div></article>';}
+function render(){
+ const q=search.value.toLowerCase().trim();
+ const found=films.filter(f=>(genre==="All"||f.genre===genre)&&f.title.toLowerCase().includes(q));
+ catalog.innerHTML=found.map(card).join("")||'<p class="empty">No matching titles found. Try another search.</p>';
+ watchlist.innerHTML=films.filter(f=>saved.includes(f.id)).map(card).join("")||'<p class="empty">Your list is empty. Save a title to find it here.</p>';
+}
+function openDetails(f){
+ activeFilm=f;
+ document.querySelector("#player-title").textContent=f.title;
+ document.querySelector("#detail-kicker").textContent=f.tag+" · "+f.year;
+ document.querySelector("#detail-meta").textContent=f.genre+" / Original catalogue language: "+f.language;
+ document.querySelector("#detail-synopsis").textContent=f.synopsis;
+ const poster=document.querySelector("#detail-poster");
+ poster.style.setProperty("--tone",f.tone);poster.dataset.mark=f.mark;poster.textContent=f.title;
+ document.querySelector("#preview-wrap").hidden=true;
+ const video=document.querySelector("#preview-video");video.pause();video.currentTime=0;
+ document.querySelector("#detail-save").textContent=saved.includes(f.id)?"✓ Saved to My List":"+ Add to My List";
+ document.querySelector("#player-dialog").showModal();
+}
+rail.innerHTML=films.slice(0,4).map(f=>'<article class="feature-card" data-mark="'+f.mark+'" style="--tone:'+f.tone+'"><div><small>'+f.tag+' · '+f.year+'</small><h3>'+f.title+'</h3><p>'+f.genre+' · '+f.language+'</p><button class="rail-details" data-play="'+f.id+'">View details</button></div></article>').join("");
+document.addEventListener("click",e=>{
+ const saveButton=e.target.closest("[data-save]");
+ const playTarget=e.target.closest("[data-play]");
+ if(saveButton){const id=Number(saveButton.dataset.save);saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);localStorage.setItem("starlight-watchlist",JSON.stringify(saved));render();return;}
+ if(playTarget){const film=films.find(x=>x.id===Number(playTarget.dataset.play));if(film)openDetails(film);}
+});
+document.addEventListener("keydown",e=>{const poster=e.target.closest(".poster-clickable");if(poster&&(e.key==="Enter"||e.key===" ")){e.preventDefault();poster.click();}});
+document.querySelector("#detail-save").addEventListener("click",()=>{if(!activeFilm)return;const id=activeFilm.id;saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);localStorage.setItem("starlight-watchlist",JSON.stringify(saved));document.querySelector("#detail-save").textContent=saved.includes(id)?"✓ Saved to My List":"+ Add to My List";render();});
+const video=document.querySelector("#preview-video");
+const status=document.querySelector("#preview-status");
+document.querySelector("#play-preview").addEventListener("click",()=>{document.querySelector("#preview-wrap").hidden=false;status.textContent="Loading sample video…";video.load();video.play().then(()=>status.textContent="Playing sample video.").catch(()=>status.textContent="Playback could not start. Check your connection and press play again.");});
+video.addEventListener("waiting",()=>status.textContent="Buffering… please wait.");
+video.addEventListener("playing",()=>status.textContent="Playing sample video.");
+video.addEventListener("error",()=>status.textContent="The sample video could not load. The external video host may be blocked or unreachable.");
+document.querySelector("#close-player").addEventListener("click",()=>{video.pause();document.querySelector("#player-dialog").close();});
+document.querySelector("#player-dialog").addEventListener("close",()=>video.pause());
+search.addEventListener("input",render);
+document.querySelector("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-genre]");if(!b)return;genre=b.dataset.genre;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();});
+const root=document.querySelector("#starlight-player");
+const seek=document.querySelector("#player-seek");
+const play=document.querySelector("#player-play");
+const volume=document.querySelector("#player-volume");
+const mute=document.querySelector("#player-mute");
+const speed=document.querySelector("#player-speed");
+function time(t){if(!Number.isFinite(t))return "0:00";return Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");}
+function sync(){document.querySelector("#player-current").textContent=time(video.currentTime);document.querySelector("#player-duration").textContent=time(video.duration);if(Number.isFinite(video.duration)&&video.duration>0)seek.value=String(Math.round(video.currentTime/video.duration*1000));play.textContent=video.paused?"▶":"Ⅱ";mute.textContent=video.muted||video.volume===0?"🔇":"🔊";}
+play.addEventListener("click",()=>video.paused?video.play().catch(()=>{}):video.pause());
+document.querySelector("#player-back").addEventListener("click",()=>video.currentTime=Math.max(0,video.currentTime-10));
+document.querySelector("#player-forward").addEventListener("click",()=>video.currentTime=Math.min(video.duration||Infinity,video.currentTime+10));
+seek.addEventListener("input",()=>{if(Number.isFinite(video.duration))video.currentTime=Number(seek.value)/1000*video.duration;});
+volume.addEventListener("input",()=>{video.volume=Number(volume.value);video.muted=video.volume===0;sync();});
+mute.addEventListener("click",()=>{video.muted=!video.muted;sync();});
+speed.addEventListener("change",()=>video.playbackRate=Number(speed.value));
+document.querySelector("#player-fullscreen").addEventListener("click",()=>{if(document.fullscreenElement)document.exitFullscreen();else if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();});
+["timeupdate","loadedmetadata","durationchange","play","pause","volumechange","ended"].forEach(event=>video.addEventListener(event,sync));
+render();
