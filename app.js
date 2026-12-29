@@ -77,3 +77,78 @@ speed.addEventListener("change",()=>video.playbackRate=Number(speed.value));
 document.querySelector("#player-fullscreen").addEventListener("click",()=>{if(document.fullscreenElement)document.exitFullscreen();else if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();});
 ["timeupdate","loadedmetadata","durationchange","play","pause","volumechange","ended"].forEach(event=>video.addEventListener(event,sync));
 render();
+
+
+/* Subtitle loading and audio-track discovery */
+const subtitleSelect=document.querySelector("#player-subtitles");
+const subtitleFile=document.querySelector("#subtitle-file");
+const subtitleStatus=document.querySelector("#subtitle-status");
+const audioSelect=document.querySelector("#player-audio");
+let subtitleObjectUrl=null;
+let subtitleTrack=null;
+function clearSubtitle(){
+ if(subtitleObjectUrl){URL.revokeObjectURL(subtitleObjectUrl);subtitleObjectUrl=null;}
+ if(subtitleTrack){subtitleTrack.remove();subtitleTrack=null;}
+ subtitleSelect.innerHTML='<option value="off">Off</option>';
+ subtitleSelect.value="off";
+}
+function srtToVtt(value){
+ const body=value.replace(/^\\uFEFF/,"").replace(/\\r/g,"").replace(/(\\d{2}:\\d{2}:\\d{2}),(\\d{3})/g,"$1.$2");
+ return "WEBVTT\\n\\n"+body.replace(/^\\d+\\s*$/gm,"");
+}
+subtitleFile.addEventListener("change",()=>{
+ const file=subtitleFile.files&&subtitleFile.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const raw=String(reader.result||"");
+   const content=file.name.toLowerCase().endsWith(".srt")?srtToVtt(raw):raw;
+   if(!content.trim().startsWith("WEBVTT"))throw new Error("Please choose a valid .vtt or .srt subtitle file.");
+   clearSubtitle();
+   const blob=new Blob([content],{type:"text/vtt"});
+   subtitleObjectUrl=URL.createObjectURL(blob);
+   subtitleTrack=document.createElement("track");
+   subtitleTrack.kind="subtitles";
+   subtitleTrack.label=file.name;
+   subtitleTrack.srclang="und";
+   subtitleTrack.src=subtitleObjectUrl;
+   video.appendChild(subtitleTrack);
+   subtitleTrack.addEventListener("load",()=>{
+    const tracks=video.textTracks;
+    for(let n=0;n<tracks.length;n++)tracks[n].mode="disabled";
+    if(tracks.length){tracks[tracks.length-1].mode="showing";}
+    subtitleSelect.innerHTML='<option value="off">Off</option><option value="uploaded">Uploaded: '+file.name.replace(/[&<>"]/g,"")+'</option>';
+    subtitleSelect.value="uploaded";
+    subtitleStatus.textContent="Subtitles: "+file.name;
+    status.textContent="Subtitle loaded.";
+   });
+   subtitleTrack.addEventListener("error",()=>{subtitleStatus.textContent="Subtitles: unable to load file";status.textContent="Subtitle file could not be loaded.";});
+  }catch(err){status.textContent=err.message||"Invalid subtitle file.";subtitleStatus.textContent="Subtitles: invalid file";}
+ };
+ reader.onerror=()=>{status.textContent="Could not read subtitle file.";};
+ reader.readAsText(file);
+});
+subtitleSelect.addEventListener("change",()=>{
+ const tracks=video.textTracks;
+ for(let n=0;n<tracks.length;n++)tracks[n].mode="disabled";
+ if(subtitleSelect.value==="uploaded"&&tracks.length)tracks[tracks.length-1].mode="showing";
+});
+function refreshAudioTracks(){
+ const tracks=video.audioTracks;
+ audioSelect.innerHTML="";
+ if(tracks&&tracks.length){
+  for(let n=0;n<tracks.length;n++){
+   const option=document.createElement("option");option.value=String(n);option.textContent=tracks[n].label||tracks[n].language||("Audio "+(n+1));audioSelect.appendChild(option);
+  }
+  audioSelect.disabled=false;
+ }else{
+  const option=document.createElement("option");option.value="original";option.textContent="Original audio";audioSelect.appendChild(option);audioSelect.disabled=true;
+ }
+}
+audioSelect.addEventListener("change",()=>{
+ const tracks=video.audioTracks;if(!tracks)return;
+ for(let n=0;n<tracks.length;n++)tracks[n].enabled=String(n)===audioSelect.value;
+});
+video.addEventListener("loadedmetadata",refreshAudioTracks);
+video.addEventListener("emptied",refreshAudioTracks);
