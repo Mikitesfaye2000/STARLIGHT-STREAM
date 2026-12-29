@@ -93,8 +93,8 @@ function clearSubtitle(){
  subtitleSelect.value="off";
 }
 function srtToVtt(value){
- const body=value.replace(/^\\uFEFF/,"").replace(/\\r/g,"").replace(/(\\d{2}:\\d{2}:\\d{2}),(\\d{3})/g,"$1.$2");
- return "WEBVTT\\n\\n"+body.replace(/^\\d+\\s*$/gm,"");
+ const body=value.replace(/^\uFEFF/,"").replace(/\r/g,"").replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,"$1.$2");
+ return "WEBVTT\n\n"+body.replace(/^\d+\s*$/gm,"");
 }
 subtitleFile.addEventListener("change",()=>{
  const file=subtitleFile.files&&subtitleFile.files[0];
