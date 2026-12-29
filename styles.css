@@ -22,3 +22,6 @@ dialog{background:#101625;color:#fff;border:1px solid #39445a;border-radius:10px
 
 /* Restore clear poster affordance */
 .poster-clickable{cursor:pointer}.poster-clickable:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.poster-clickable:hover{filter:brightness(1.12)}
+
+/* Audio and subtitle controls */
+.language-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff18}.language-controls label{display:flex;align-items:center;gap:6px;color:#aab3c5;font-size:10px}.language-controls select{background:#172033;color:#fff;border:1px solid #ffffff25;border-radius:5px;padding:7px;font-size:10px}.subtitle-upload{border:1px solid #39445a;border-radius:5px;padding:7px 9px;cursor:pointer}.subtitle-upload input{max-width:150px;color:#cbd5e1;font-size:9px}.subtitle-upload input::file-selector-button{background:#d9b978;border:0;border-radius:3px;padding:5px 7px;margin-right:6px;color:#10131b;font-size:9px}@media(max-width:520px){.language-controls{gap:8px}.language-controls label{font-size:9px}.language-controls select{font-size:9px;padding:6px}.subtitle-upload input{max-width:120px}}
