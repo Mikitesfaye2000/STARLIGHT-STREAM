@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b14"><title>STARLIGHT Subtitle Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#080b14;--panel:#101625;--muted:#9aa4b8;--gold:#d9b978;--line:#30394b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#25375b,#080b14 55%);color:#f5f5f7;font:15px system-ui,sans-serif;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}.brand{color:white;text-decoration:none;letter-spacing:2px;font-weight:700}.brand small{display:block;color:var(--gold);font-size:9px;letter-spacing:5px;margin-left:25px}
+.panel{margin-top:38px;background:#101625eF;border:1px solid #ffffff1a;border-radius:14px;padding:24px;box-shadow:0 20px 60px #0005}
+.eyebrow{color:var(--gold);font-size:10px;letter-spacing:3px;font-weight:700}h1{font-size:clamp(32px,7vw,48px);font-weight:500;line-height:1.08;margin:12px 0}h1 em{font-family:Georgia,serif;color:var(--gold)}p{color:#b4bfd0;line-height:1.7;font-size:13px}
+label{display:block;margin:20px 0 8px;color:#dce2ed;font-size:12px}input[type=file]{width:100%;padding:14px;background:#0b1120;border:1px dashed #59657a;border-radius:8px;color:#cbd5e1}
+button,.download{display:inline-block;border:0;border-radius:6px;padding:13px 18px;background:var(--gold);color:#111522;font-weight:700;font-size:12px;cursor:pointer;text-decoration:none;margin-top:15px}button:disabled{opacity:.45;cursor:not-allowed}
+.status{margin-top:16px;padding:12px;border-radius:7px;background:#0b1120;color:#d9b978;font-size:12px;white-space:pre-wrap}
+progress{width:100%;height:8px;margin-top:12px;accent-color:var(--gold)}
+textarea{width:100%;min-height:220px;margin-top:14px;background:#080d18;color:#e5e7eb;border:1px solid var(--line);border-radius:7px;padding:12px;font:12px/1.6 ui-monospace,monospace}
+.note{border-left:2px solid var(--gold);padding-left:12px;margin-top:22px}.small{font-size:11px;color:#8995a9}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<a class="brand" href="index.html">✦ STARLIGHT <small>STREAM</small></a>
+<section class="panel">
+<div class="eyebrow">CHAIN PRODUCTION · LANGUAGE TECHNOLOGY</div>
+<h1>Subtitle <em>Lab.</em></h1>
+<p>Generate a timed subtitle draft from a short audio clip. Speech recognition runs locally in this browser after the AI model downloads.</p>
+<label for="audioFile">Choose an audio file (MP3, WAV, M4A where supported)</label>
+<input id="audioFile" type="file" accept="audio/*">
+<p class="small">First test: use a short clip (ideally 10–30 seconds) and keep it under 15 MB. The model download may be large and needs internet.</p>
+<button id="start" disabled>Generate subtitles</button>
+<progress id="progress" max="100" value="0" hidden></progress>
+<div id="status" class="status" role="status">Choose an audio file to begin.</div>
+<div id="result" hidden>
+<label for="output">Subtitle draft (WebVTT)</label>
+<textarea id="output" spellcheck="false"></textarea>
+<a id="download" class="download" download="starlight-subtitles.vtt">Download .VTT</a>
+</div>
+<div class="note"><p><strong>Privacy & limits:</strong> The selected audio is processed in your browser; the model files are fetched from Hugging Face. No translation, dubbing, or automatic upload to STARLIGHT is included yet. Review the transcript before using it.</p></div>
+</section>
+</main>
+<script type="module" src="subtitle-lab.js"></script>
+</body></html>
