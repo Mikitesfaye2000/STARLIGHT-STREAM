@@ -23,8 +23,18 @@ let activeFilm=null;
 function card(f){return '<article class="film-card"><div class="poster poster-clickable" role="button" tabindex="0" aria-label="Open '+f.title+'" data-play="'+f.id+'" data-mark="'+f.mark+'" style="--tone:'+f.tone+'"><span>'+f.title+'</span></div><div class="film-info"><h3>'+f.title+'</h3><div class="meta">'+f.genre+' · '+f.year+' · '+f.language+'</div><div class="card-actions"><button class="watch" data-play="'+f.id+'">View details</button><button data-save="'+f.id+'">'+(saved.includes(f.id)?"✓ Saved":"+ My List")+'</button></div></div></article>';}
 function render(){
  const q=search.value.toLowerCase().trim();
- const found=films.filter(f=>(genre==="All"||f.genre===genre)&&f.title.toLowerCase().includes(q));
- catalog.innerHTML=found.map(card).join("")||'<p class="empty">No matching titles found. Try another search.</p>';
+ const language=document.querySelector("#language-filter").value;
+ const sort=document.querySelector("#sort-titles").value;
+ let found=films.filter(f=>{
+  const searchable=[f.title,f.genre,f.language,f.synopsis,f.tag].join(" ").toLowerCase();
+  return (genre==="All"||f.genre===genre)&&(language==="All"||f.language===language)&&(!q||searchable.includes(q));
+ });
+ if(sort==="az")found.sort((x,y)=>x.title.localeCompare(y.title));
+ if(sort==="za")found.sort((x,y)=>y.title.localeCompare(x.title));
+ if(sort==="newest")found.sort((x,y)=>y.year-x.year||x.title.localeCompare(y.title));
+ if(sort==="oldest")found.sort((x,y)=>x.year-y.year||x.title.localeCompare(y.title));
+ document.querySelector("#result-count").textContent=found.length+" "+(found.length===1?"title":"titles")+" found";
+ catalog.innerHTML=found.map(card).join("")||'<p class="empty">No matching titles found. Try another search or clear your filters.</p>';
  watchlist.innerHTML=films.filter(f=>saved.includes(f.id)).map(card).join("")||'<p class="empty">Your list is empty. Save a title to find it here.</p>';
 }
 function openDetails(f){
@@ -58,6 +68,9 @@ video.addEventListener("error",()=>status.textContent="The sample video could no
 document.querySelector("#close-player").addEventListener("click",()=>{video.pause();document.querySelector("#player-dialog").close();});
 document.querySelector("#player-dialog").addEventListener("close",()=>video.pause());
 search.addEventListener("input",render);
+document.querySelector("#language-filter").addEventListener("change",render);
+document.querySelector("#sort-titles").addEventListener("change",render);
+document.querySelector("#clear-discovery").addEventListener("click",()=>{search.value="";genre="All";document.querySelector("#language-filter").value="All";document.querySelector("#sort-titles").value="newest";document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.genre==="All"));render();});
 document.querySelector("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-genre]");if(!b)return;genre=b.dataset.genre;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();});
 const root=document.querySelector("#starlight-player");
 const seek=document.querySelector("#player-seek");
