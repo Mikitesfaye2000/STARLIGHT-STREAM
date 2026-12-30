@@ -26,7 +26,7 @@
   $("account-submit").hidden=!!user;
   $("account-email").disabled=!!user;
   $("account-password").disabled=!!user;
-  if(user){$("account-email").value=user.email||"";$("account-password").value="";setMessage("Signed in successfully. Cloud profile sync will be enabled after the database is configured.");}
+  if(user){$("account-email").value=user.email||"";$("account-password").value="";setMessage("Signed in successfully. Preparing your cloud profile…");}
  }
  $("open-account").addEventListener("click",()=>{setMessage("");dialog.showModal();});
  $("close-account").addEventListener("click",()=>dialog.close());
