@@ -81,3 +81,6 @@ dialog{background:#101625;color:#fff;border:1px solid #39445a;border-radius:10px
 .data-saver-row label{display:flex;align-items:center;gap:7px;cursor:pointer;color:#e6d2a8}
 .data-saver-row input{accent-color:var(--gold);width:14px;height:14px}
 #data-saver-status{font-size:9px;text-align:right}
+
+/* Firebase account entry */
+.account-nav{background:#d9b978!important;color:#10131b!important;border:1px solid #d9b978!important;border-radius:5px;padding:7px 10px;font-size:9px;cursor:pointer}.profile-tools #account-status{font-size:9px;color:#aab3c5}.profile-dialog #account-form{display:flex;flex-direction:column;gap:9px;margin-top:15px}.profile-dialog #account-form label{font-size:10px;color:#d9b978}.profile-dialog #account-form input{background:#080d17;border:1px solid #39445a;border-radius:5px;padding:12px;color:#fff}.profile-dialog #account-message{font-size:10px;line-height:1.5;color:#e5bd79;min-height:14px;margin:0}.profile-dialog #account-signout{margin-top:12px;background:#172033;color:#e6d2a8;border:1px solid #67583d;border-radius:5px;padding:9px 12px}
