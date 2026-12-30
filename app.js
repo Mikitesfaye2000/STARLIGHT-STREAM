@@ -94,7 +94,7 @@ document.addEventListener("keydown",e=>{const poster=e.target.closest(".poster-c
 document.querySelector("#detail-save").addEventListener("click",()=>{if(!activeFilm)return;const id=activeFilm.id;saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);currentProfile().watchlist=saved;persistProfiles();document.querySelector("#detail-save").textContent=saved.includes(id)?"✓ Saved to My List":"+ Add to My List";render();});
 const video=document.querySelector("#preview-video");
 const status=document.querySelector("#preview-status");
-document.querySelector("#play-preview").addEventListener("click",()=>{document.querySelector("#preview-wrap").hidden=false;status.textContent="Loading sample video…";video.load();video.play().then(()=>status.textContent="Playing sample video.").catch(()=>status.textContent="Playback could not start. Check your connection and press play again.");});
+document.querySelector("#play-preview").addEventListener("click",()=>{document.querySelector("#preview-wrap").hidden=false;status.textContent=dataSaverEnabled?"Data Saver: loading video only after play…":"Loading sample video…";video.load();video.play().then(()=>status.textContent="Playing sample video.").catch(()=>status.textContent="Playback could not start. Check your connection and press play again.");});
 video.addEventListener("waiting",()=>status.textContent="Buffering… please wait.");
 video.addEventListener("playing",()=>status.textContent="Playing sample video.");
 video.addEventListener("error",()=>status.textContent="The sample video could not load. The external video host may be blocked or unreachable.");
@@ -156,6 +156,23 @@ const play=document.querySelector("#player-play");
 const volume=document.querySelector("#player-volume");
 const mute=document.querySelector("#player-mute");
 const speed=document.querySelector("#player-speed");
+const dataSaver=document.querySelector("#data-saver-toggle");
+const dataSaverStatus=document.querySelector("#data-saver-status");
+let dataSaverEnabled=false;
+try{dataSaverEnabled=localStorage.getItem("starlight-data-saver")==="on";}catch(e){}
+dataSaver.checked=dataSaverEnabled;
+function applyDataSaver(){
+ video.preload=dataSaverEnabled?"none":"metadata";
+ dataSaverStatus.textContent=dataSaverEnabled?"Data Saver on · load only when play is pressed":"Standard loading";
+ try{localStorage.setItem("starlight-data-saver",dataSaverEnabled?"on":"off");}catch(e){}
+}
+applyDataSaver();
+dataSaver.addEventListener("change",()=>{
+ dataSaverEnabled=dataSaver.checked;
+ applyDataSaver();
+ if(!document.querySelector("#preview-wrap").hidden&&video.paused)video.load();
+});
+
 function time(t){if(!Number.isFinite(t))return "0:00";return Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");}
 function sync(){document.querySelector("#player-current").textContent=time(video.currentTime);document.querySelector("#player-duration").textContent=time(video.duration);if(Number.isFinite(video.duration)&&video.duration>0)seek.value=String(Math.round(video.currentTime/video.duration*1000));play.textContent=video.paused?"▶":"Ⅱ";mute.textContent=video.muted||video.volume===0?"🔇":"🔊";}
 play.addEventListener("click",()=>video.paused?video.play().catch(()=>{}):video.pause());
