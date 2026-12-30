@@ -5,21 +5,27 @@ service cloud.firestore {
       function isOwner() {
         return request.auth != null && request.auth.uid == userId;
       }
+
       allow create: if isOwner()
         && request.resource.data.uid == userId
         && request.resource.data.keys().hasOnly([
-          'uid', 'email', 'displayName', 'createdAt', 'updatedAt'
+          'uid', 'email', 'displayName', 'updatedAt'
         ]);
+
       allow read: if isOwner();
+
       allow update: if isOwner()
         && request.resource.data.uid == userId
         && request.resource.data.keys().hasOnly([
-          'uid', 'email', 'displayName', 'createdAt', 'updatedAt'
+          'uid', 'email', 'displayName', 'updatedAt'
         ]);
+
       allow delete: if false;
 
       match /profiles/{profileId} {
-        allow read, create, update: if isOwner()
+        allow read: if isOwner();
+
+        allow create, update: if isOwner()
           && request.resource.data.keys().hasOnly([
             'id', 'name', 'watchlist', 'updatedAt'
           ])
@@ -27,6 +33,7 @@ service cloud.firestore {
           && request.resource.data.name is string
           && request.resource.data.watchlist is list
           && request.resource.data.watchlist.size() <= 500;
+
         allow delete: if false;
       }
     }
