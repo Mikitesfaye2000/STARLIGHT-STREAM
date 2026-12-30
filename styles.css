@@ -45,3 +45,21 @@ dialog{background:#101625;color:#fff;border:1px solid #39445a;border-radius:10px
 /* Player shortcut help and picture-in-picture */
 .player-shortcuts{font-size:9px;line-height:1.6;color:#8995aa;margin:8px 2px 0}
 .player-control-row button:focus-visible,.player-control-row select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Local profile switcher */
+.profile-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.profile-tools span{font-size:9px;color:#d9b978}
+.profile-tools select,.profile-tools button{background:#172033;color:#f4f1e9;border:1px solid #39445a;border-radius:5px;padding:7px 8px;font-size:9px;max-width:120px}
+.profile-tools button{cursor:pointer;color:#e6d2a8;border-color:#8b7650}
+.profile-dialog{width:min(420px,92vw);background:#101625;color:#f5f1e8;border:1px solid #ffffff20;border-radius:10px;padding:25px}
+.profile-dialog h2{font:500 27px 'Playfair Display',serif;margin:8px 0}
+.profile-description,.profile-disclaimer{font-size:10px;line-height:1.7;color:#aab3c5}
+#profile-create-form{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+#profile-create-form label{font-size:10px;color:#d9b978}
+#profile-create-form input{background:#080d17;border:1px solid #39445a;border-radius:5px;padding:12px;color:#fff}
+#profile-message{font-size:10px;color:#e6b978;min-height:14px;margin:0}
+.profile-dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+.profile-dialog-actions button{background:#172033;color:#fff;border:1px solid #39445a;border-radius:5px;padding:9px 12px}
+.profile-dialog-actions .watch{background:#d9b978;color:#10131b;border-color:#d9b978}
+.profile-disclaimer{margin-top:17px;border-top:1px solid #ffffff15;padding-top:12px}
+@media(max-width:620px){.profile-tools{order:2;margin-left:auto}.profile-tools span{display:none}.profile-tools select{max-width:105px}.language-label{order:2}}
