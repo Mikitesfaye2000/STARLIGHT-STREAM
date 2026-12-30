@@ -75,6 +75,16 @@ video.addEventListener("playing",()=>status.textContent="Playing sample video.")
 video.addEventListener("error",()=>status.textContent="The sample video could not load. The external video host may be blocked or unreachable.");
 document.querySelector("#close-player").addEventListener("click",()=>{video.pause();document.querySelector("#player-dialog").close();});
 document.querySelector("#player-dialog").addEventListener("close",()=>video.pause());
+document.addEventListener("keydown",e=>{
+ const dialog=document.querySelector("#player-dialog");
+ if(!dialog.open||document.querySelector("#preview-wrap").hidden||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(["INPUT","SELECT","TEXTAREA","BUTTON"].includes(document.activeElement.tagName))return;
+ if(e.key===" "||e.key.toLowerCase()==="k"){e.preventDefault();video.paused?video.play().catch(()=>{}):video.pause();}
+ else if(e.key==="ArrowLeft"){e.preventDefault();video.currentTime=Math.max(0,video.currentTime-5);}
+ else if(e.key==="ArrowRight"){e.preventDefault();video.currentTime=Math.min(video.duration||Infinity,video.currentTime+5);}
+ else if(e.key.toLowerCase()==="m"){video.muted=!video.muted;sync();}
+ else if(e.key.toLowerCase()==="f"){e.preventDefault();document.querySelector("#player-fullscreen").click();}
+});
 search.addEventListener("input",render);
 document.querySelector("#language-filter").addEventListener("change",render);
 document.querySelector("#sort-titles").addEventListener("change",render);
@@ -94,8 +104,17 @@ document.querySelector("#player-forward").addEventListener("click",()=>video.cur
 seek.addEventListener("input",()=>{if(Number.isFinite(video.duration))video.currentTime=Number(seek.value)/1000*video.duration;});
 volume.addEventListener("input",()=>{video.volume=Number(volume.value);video.muted=video.volume===0;sync();});
 mute.addEventListener("click",()=>{video.muted=!video.muted;sync();});
-speed.addEventListener("change",()=>video.playbackRate=Number(speed.value));
+try{
+ const savedSpeed=localStorage.getItem("starlight-player-speed");
+ const savedVolume=localStorage.getItem("starlight-player-volume");
+ if(savedSpeed&&[0.5,0.75,1,1.25,1.5,2].includes(Number(savedSpeed))){speed.value=savedSpeed;video.playbackRate=Number(savedSpeed);}
+ if(savedVolume!==null&&Number.isFinite(Number(savedVolume))){volume.value=savedVolume;video.volume=Number(savedVolume);video.muted=Number(savedVolume)===0;}
+}catch(e){}
+speed.addEventListener("change",()=>{video.playbackRate=Number(speed.value);try{localStorage.setItem("starlight-player-speed",speed.value);}catch(e){}});
+volume.addEventListener("change",()=>{try{localStorage.setItem("starlight-player-volume",volume.value);}catch(e){}});
 document.querySelector("#player-fullscreen").addEventListener("click",()=>{if(document.fullscreenElement)document.exitFullscreen();else if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();});
+const pipButton=document.querySelector("#player-pip");
+pipButton.addEventListener("click",async()=>{try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else if(document.pictureInPictureEnabled&&video.requestPictureInPicture)await video.requestPictureInPicture();else status.textContent="Picture-in-Picture is not supported by this browser.";}catch(e){status.textContent="Picture-in-Picture could not start.";}});
 ["timeupdate","loadedmetadata","durationchange","play","pause","volumechange","ended"].forEach(event=>video.addEventListener(event,sync));
 render();
 
