@@ -144,6 +144,7 @@ window.addEventListener("starlight-cloud-profiles-loaded",event=>{const incoming
 refreshProfileUI();
 document.querySelector("#profile-select").addEventListener("change",e=>{activeProfileId=e.target.value;saved=currentProfile().watchlist||[];persistProfiles();refreshProfileUI();render();});
 document.querySelector("#open-profile-create").addEventListener("click",()=>document.querySelector("#profile-dialog").showModal());
+document.querySelector("#close-profile-dialog").addEventListener("click",()=>document.querySelector("#profile-dialog").close());
 document.querySelector("#cancel-profile-create").addEventListener("click",()=>document.querySelector("#profile-dialog").close());
 document.querySelector("#profile-create-form").addEventListener("submit",e=>{e.preventDefault();const input=document.querySelector("#new-profile-name");const name=input.value.trim();if(!name)return;if(profiles.length>=6){document.querySelector("#profile-message").textContent="You can create up to 6 profiles on this device.";return;}const id="p-"+Date.now().toString(36);profiles.push({id,name,watchlist:[]});activeProfileId=id;saved=[];persistProfiles();refreshProfileUI();render();input.value="";document.querySelector("#profile-message").textContent="";document.querySelector("#profile-dialog").close();});
 search.addEventListener("input",render);
