@@ -1,6 +1,8 @@
 import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
 
 const fileInput=document.querySelector("#audioFile");
+const sourceLanguage=document.querySelector("#sourceLanguage");
+const taskMode=document.querySelector("#taskMode");
 const start=document.querySelector("#start");
 const statusBox=document.querySelector("#status");
 const progress=document.querySelector("#progress");
@@ -10,6 +12,7 @@ const download=document.querySelector("#download");
 let selectedFile=null;
 let transcriber=null;
 let busy=false;
+let downloadUrl=null;
 
 fileInput.addEventListener("change",()=>{
  selectedFile=fileInput.files?.[0]||null;
@@ -57,14 +60,17 @@ start.addEventListener("click",async()=>{
   statusBox.textContent="Model ready. Preparing your audio…";
   audioUrl=URL.createObjectURL(selectedFile);
   statusBox.textContent="Transcribing audio. This may take several minutes on a phone; do not close the page.";
-  const response=await transcriber(audioUrl,{return_timestamps:true});
+  const options={return_timestamps:true,chunk_length_s:20,stride_length_s:4,task:taskMode.value};
+  if(sourceLanguage.value)options.language=sourceLanguage.value;
+  const response=await transcriber(audioUrl,options);
   const vtt=toVtt(response.chunks,response.text||"");
   output.value=vtt;
   const blob=new Blob([vtt],{type:"text/vtt"});
-  const blobUrl=URL.createObjectURL(blob);
-  download.href=blobUrl;
+  if(downloadUrl)URL.revokeObjectURL(downloadUrl);
+  downloadUrl=URL.createObjectURL(blob);
+  download.href=downloadUrl;
   resultBox.hidden=false;
-  statusBox.textContent="Finished. Review the draft below, then download the VTT file.";
+  statusBox.textContent=taskMode.value==="translate"?"Finished. Whisper translation output is English. Review it, then download the VTT file.":"Finished. Review the transcript in the detected/selected spoken language, then download the VTT file.";
  }catch(err){
   console.error(err);
   statusBox.textContent="Could not complete transcription: "+(err?.message||String(err))+"\nTry a shorter WAV/MP3 clip, check your connection, and keep enough free memory.";
