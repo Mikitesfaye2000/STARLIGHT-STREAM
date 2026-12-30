@@ -17,8 +17,29 @@ const watchlist=document.querySelector("#watchlist");
 const search=document.querySelector("#search");
 const rail=document.querySelector("#trending-rail");
 let genre="All";
+let profiles=[];
+let activeProfileId="main";
 let saved=[];
-try{saved=JSON.parse(localStorage.getItem("starlight-watchlist")||"[]");if(!Array.isArray(saved))saved=[];}catch(e){saved=[];}
+try{
+ const stored=JSON.parse(localStorage.getItem("starlight-profiles")||"null");
+ if(Array.isArray(stored)&&stored.length){profiles=stored;}
+ else{
+  const legacy=JSON.parse(localStorage.getItem("starlight-watchlist")||"[]");
+  profiles=[{id:"main",name:"Main Profile",watchlist:Array.isArray(legacy)?legacy:[]}];
+  localStorage.setItem("starlight-profiles",JSON.stringify(profiles));
+ }
+}catch(e){profiles=[{id:"main",name:"Main Profile",watchlist:[]}];}
+if(!profiles.some(p=>p.id===activeProfileId))activeProfileId=profiles[0].id;
+function currentProfile(){return profiles.find(p=>p.id===activeProfileId)||profiles[0];}
+function persistProfiles(){try{localStorage.setItem("starlight-profiles",JSON.stringify(profiles));localStorage.setItem("starlight-active-profile",activeProfileId);}catch(e){}}
+try{const storedId=localStorage.getItem("starlight-active-profile");if(storedId&&profiles.some(p=>p.id===storedId))activeProfileId=storedId;}catch(e){}
+saved=currentProfile().watchlist||[];
+function refreshProfileUI(){
+ const select=document.querySelector("#profile-select");
+ select.innerHTML=profiles.map(p=>'<option value="'+p.id.replace(/["&<>]/g,"")+'">'+p.name.replace(/[&<>"]/g,"")+'</option>').join("");
+ select.value=activeProfileId;
+ document.querySelector("#profile-current-name").textContent=currentProfile().name;
+}
 let activeFilm=null;
 function card(f){return '<article class="film-card"><div class="poster poster-clickable" role="button" tabindex="0" aria-label="Open '+f.title+'" data-play="'+f.id+'" data-mark="'+f.mark+'" style="--tone:'+f.tone+'"><span>'+f.title+'</span></div><div class="film-info"><h3>'+f.title+'</h3><div class="meta">'+f.genre+' · '+f.year+' · '+f.language+'</div><div class="card-actions"><button class="watch" data-play="'+f.id+'">View details</button><button data-save="'+f.id+'">'+(saved.includes(f.id)?"✓ Saved":"+ My List")+'</button></div></div></article>';}
 function render(){
@@ -62,11 +83,11 @@ rail.innerHTML=films.slice(0,4).map(f=>'<article class="feature-card" data-mark=
 document.addEventListener("click",e=>{
  const saveButton=e.target.closest("[data-save]");
  const playTarget=e.target.closest("[data-play]");
- if(saveButton){const id=Number(saveButton.dataset.save);saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);localStorage.setItem("starlight-watchlist",JSON.stringify(saved));render();return;}
+ if(saveButton){const id=Number(saveButton.dataset.save);saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);currentProfile().watchlist=saved;persistProfiles();render();return;}
  if(playTarget){const film=films.find(x=>x.id===Number(playTarget.dataset.play));if(film)openDetails(film);}
 });
 document.addEventListener("keydown",e=>{const poster=e.target.closest(".poster-clickable");if(poster&&(e.key==="Enter"||e.key===" ")){e.preventDefault();poster.click();}});
-document.querySelector("#detail-save").addEventListener("click",()=>{if(!activeFilm)return;const id=activeFilm.id;saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);localStorage.setItem("starlight-watchlist",JSON.stringify(saved));document.querySelector("#detail-save").textContent=saved.includes(id)?"✓ Saved to My List":"+ Add to My List";render();});
+document.querySelector("#detail-save").addEventListener("click",()=>{if(!activeFilm)return;const id=activeFilm.id;saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);currentProfile().watchlist=saved;persistProfiles();document.querySelector("#detail-save").textContent=saved.includes(id)?"✓ Saved to My List":"+ Add to My List";render();});
 const video=document.querySelector("#preview-video");
 const status=document.querySelector("#preview-status");
 document.querySelector("#play-preview").addEventListener("click",()=>{document.querySelector("#preview-wrap").hidden=false;status.textContent="Loading sample video…";video.load();video.play().then(()=>status.textContent="Playing sample video.").catch(()=>status.textContent="Playback could not start. Check your connection and press play again.");});
@@ -85,6 +106,11 @@ document.addEventListener("keydown",e=>{
  else if(e.key.toLowerCase()==="m"){video.muted=!video.muted;sync();}
  else if(e.key.toLowerCase()==="f"){e.preventDefault();document.querySelector("#player-fullscreen").click();}
 });
+refreshProfileUI();
+document.querySelector("#profile-select").addEventListener("change",e=>{activeProfileId=e.target.value;saved=currentProfile().watchlist||[];persistProfiles();refreshProfileUI();render();});
+document.querySelector("#open-profile-create").addEventListener("click",()=>document.querySelector("#profile-dialog").showModal());
+document.querySelector("#cancel-profile-create").addEventListener("click",()=>document.querySelector("#profile-dialog").close());
+document.querySelector("#profile-create-form").addEventListener("submit",e=>{e.preventDefault();const input=document.querySelector("#new-profile-name");const name=input.value.trim();if(!name)return;if(profiles.length>=6){document.querySelector("#profile-message").textContent="You can create up to 6 profiles on this device.";return;}const id="p-"+Date.now().toString(36);profiles.push({id,name,watchlist:[]});activeProfileId=id;saved=[];persistProfiles();refreshProfileUI();render();input.value="";document.querySelector("#profile-message").textContent="";document.querySelector("#profile-dialog").close();});
 search.addEventListener("input",render);
 document.querySelector("#language-filter").addEventListener("change",render);
 document.querySelector("#sort-titles").addEventListener("change",render);
