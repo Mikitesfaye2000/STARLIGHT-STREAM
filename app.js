@@ -35,7 +35,7 @@ try{
 }catch(e){profiles=[{id:"main",name:"Main Profile",watchlist:[]}];}
 if(!profiles.some(p=>p.id===activeProfileId))activeProfileId=profiles[0].id;
 function currentProfile(){return profiles.find(p=>p.id===activeProfileId)||profiles[0];}
-function persistProfiles(){try{localStorage.setItem("starlight-profiles",JSON.stringify(profiles));localStorage.setItem("starlight-active-profile",activeProfileId);}catch(e){}}
+function persistProfiles(){try{localStorage.setItem("starlight-profiles",JSON.stringify(profiles));localStorage.setItem("starlight-active-profile",activeProfileId);}catch(e){}window.dispatchEvent(new CustomEvent("starlight-profiles-changed",{detail:{profiles,activeProfileId}}));}
 try{const storedId=localStorage.getItem("starlight-active-profile");if(storedId&&profiles.some(p=>p.id===storedId))activeProfileId=storedId;}catch(e){}
 saved=currentProfile().watchlist||[];
 function refreshProfileUI(){
@@ -140,6 +140,7 @@ document.querySelector("#admin-film-list").addEventListener("click",e=>{
  if(edit){const f=films.find(x=>String(x.id)===edit.dataset.adminEdit);if(f)openAdminEditor(f);}
  if(del){const f=films.find(x=>String(x.id)===del.dataset.adminDelete);if(f&&confirm("Delete "+f.title+" from this browser catalogue?")){films=films.filter(x=>x!==f);persistCatalogue();refreshAdminList();render();}}
 });
+window.addEventListener("starlight-cloud-profiles-loaded",event=>{const incoming=event.detail&&event.detail.profiles;if(!Array.isArray(incoming)||!incoming.length)return;profiles=incoming.filter(p=>p&&typeof p.id==="string"&&typeof p.name==="string"&&Array.isArray(p.watchlist));if(!profiles.length)return;activeProfileId=profiles.some(p=>p.id===event.detail.activeProfileId)?event.detail.activeProfileId:profiles[0].id;saved=currentProfile().watchlist||[];persistProfiles();refreshProfileUI();render();});
 refreshProfileUI();
 document.querySelector("#profile-select").addEventListener("change",e=>{activeProfileId=e.target.value;saved=currentProfile().watchlist||[];persistProfiles();refreshProfileUI();render();});
 document.querySelector("#open-profile-create").addEventListener("click",()=>document.querySelector("#profile-dialog").showModal());
