@@ -24,6 +24,14 @@ textarea{width:100%;min-height:220px;margin-top:14px;background:#080d18;color:#e
 <div class="eyebrow">CHAIN PRODUCTION · LANGUAGE TECHNOLOGY</div>
 <h1>Subtitle <em>Lab.</em></h1>
 <p>Generate a timed subtitle draft from a short audio clip. Speech recognition runs locally in this browser after the AI model downloads.</p>
+<label for="sourceLanguage">Spoken language</label>
+<select id="sourceLanguage" style="width:100%;padding:13px;background:#0b1120;border:1px solid #59657a;border-radius:8px;color:#e5e7eb">
+<option value="">Auto-detect language</option><option value="english">English</option><option value="amharic">Amharic</option><option value="arabic">Arabic</option><option value="french">French</option><option value="german">German</option><option value="hindi">Hindi</option><option value="japanese">Japanese</option><option value="korean">Korean</option><option value="portuguese">Portuguese</option><option value="spanish">Spanish</option>
+</select>
+<label for="taskMode">Output mode</label>
+<select id="taskMode" style="width:100%;padding:13px;background:#0b1120;border:1px solid #59657a;border-radius:8px;color:#e5e7eb">
+<option value="transcribe">Transcribe in the spoken language</option><option value="translate">Translate speech into English</option>
+</select>
 <label for="audioFile">Choose an audio file (MP3, WAV, M4A where supported)</label>
 <input id="audioFile" type="file" accept="audio/*">
 <p class="small">First test: use a short clip (ideally 10–30 seconds) and keep it under 15 MB. The model download may be large and needs internet.</p>
