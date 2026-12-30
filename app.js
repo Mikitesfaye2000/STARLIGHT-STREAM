@@ -1,4 +1,4 @@
-const films = [
+const seedFilms = [
 {id:1,title:"Beyond the Horizon",genre:"Adventure",year:2025,language:"English",tone:"#304b69",mark:"航",tag:"FEATURED",synopsis:"A small crew sets out beyond familiar borders, discovering that the greatest journey is the one that changes how they see home."},
 {id:2,title:"The Quiet Promise",genre:"Drama",year:2024,language:"Amharic",tone:"#75544c",mark:"Ա",tag:"DRAMA",synopsis:"Two generations confront an old promise and the difficult choices that shaped their family."},
 {id:3,title:"Orbit Unknown",genre:"Sci-Fi",year:2026,language:"Korean",tone:"#354c70",mark:"星",tag:"SCI-FI",synopsis:"A distant signal challenges a research crew's understanding of space, time, and human connection."},
@@ -12,6 +12,10 @@ const films = [
 {id:11,title:"The Deep Signal",genre:"Sci-Fi",year:2024,language:"French",tone:"#31536a",mark:"◉",tag:"SCI-FI",synopsis:"A deep-sea research station detects a repeating pulse beneath the ocean floor."},
 {id:12,title:"Voices of the Valley",genre:"Documentary",year:2025,language:"Amharic",tone:"#796044",mark:"V",tag:"DOCUMENTARY",synopsis:"Musicians, farmers, and storytellers preserve the living memory of a mountain valley."}
 ];
+let films=seedFilms;
+try{const stored=JSON.parse(localStorage.getItem("starlight-catalogue")||"null");if(Array.isArray(stored)&&stored.length)films=stored;}catch(e){}
+function persistCatalogue(){try{localStorage.setItem("starlight-catalogue",JSON.stringify(films));}catch(e){alert("Could not save catalogue. Device storage may be full.");}}
+function safeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 const catalog=document.querySelector("#catalog");
 const watchlist=document.querySelector("#watchlist");
 const search=document.querySelector("#search");
@@ -105,6 +109,36 @@ document.addEventListener("keydown",e=>{
  else if(e.key==="ArrowRight"){e.preventDefault();video.currentTime=Math.min(video.duration||Infinity,video.currentTime+5);}
  else if(e.key.toLowerCase()==="m"){video.muted=!video.muted;sync();}
  else if(e.key.toLowerCase()==="f"){e.preventDefault();document.querySelector("#player-fullscreen").click();}
+});
+function refreshAdminList(){
+ const list=document.querySelector("#admin-film-list");
+ list.innerHTML=films.map(f=>'<div class="admin-film-row"><div><strong>'+safeText(f.title)+'</strong><small>'+safeText(f.genre)+' · '+safeText(f.year)+' · '+safeText(f.language)+'</small></div><div><button type="button" data-admin-edit="${f.id}">Edit</button><button type="button" data-admin-delete="${f.id}">Delete</button></div></div>').join("")||'<p class="empty">No catalogue entries.</p>';
+ document.querySelector("#admin-total").textContent=films.length+" catalogue titles";
+}
+function openAdminEditor(f){
+ const form=document.querySelector("#admin-film-form");
+ form.reset();
+ document.querySelector("#admin-edit-id").value=f?f.id:"";
+ document.querySelector("#admin-editor-heading").textContent=f?"Edit title":"Add a title";
+ for(const key of ["title","genre","year","language","synopsis"])form.elements[key].value=f?.[key]??"";
+ document.querySelector("#admin-film-dialog").showModal();
+}
+document.querySelector("#open-admin").addEventListener("click",()=>{refreshAdminList();document.querySelector("#admin-dialog").showModal();});
+document.querySelector("#close-admin").addEventListener("click",()=>document.querySelector("#admin-dialog").close());
+document.querySelector("#admin-add-film").addEventListener("click",()=>openAdminEditor(null));
+document.querySelector("#admin-cancel-edit").addEventListener("click",()=>document.querySelector("#admin-film-dialog").close());
+document.querySelector("#admin-film-form").addEventListener("submit",e=>{
+ e.preventDefault();const form=e.currentTarget;const id=document.querySelector("#admin-edit-id").value;
+ const data={title:form.elements.title.value.trim(),genre:form.elements.genre.value,year:Number(form.elements.year.value),language:form.elements.language.value,synopsis:form.elements.synopsis.value.trim()};
+ if(!data.title||!data.synopsis||!Number.isInteger(data.year)||data.year<1888||data.year>2100)return;
+ if(id){const index=films.findIndex(f=>String(f.id)===id);if(index>=0)films[index]={...films[index],...data};}
+ else films.push({id:Date.now(),...data,tone:"#354c70",mark:"✦",tag:"NEW"});
+ persistCatalogue();refreshAdminList();render();document.querySelector("#admin-film-dialog").close();
+});
+document.querySelector("#admin-film-list").addEventListener("click",e=>{
+ const edit=e.target.closest("[data-admin-edit]"),del=e.target.closest("[data-admin-delete]");
+ if(edit){const f=films.find(x=>String(x.id)===edit.dataset.adminEdit);if(f)openAdminEditor(f);}
+ if(del){const f=films.find(x=>String(x.id)===del.dataset.adminDelete);if(f&&confirm("Delete "+f.title+" from this browser catalogue?")){films=films.filter(x=>x!==f);persistCatalogue();refreshAdminList();render();}}
 });
 refreshProfileUI();
 document.querySelector("#profile-select").addEventListener("change",e=>{activeProfileId=e.target.value;saved=currentProfile().watchlist||[];persistProfiles();refreshProfileUI();render();});
