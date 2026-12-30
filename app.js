@@ -43,6 +43,14 @@ function openDetails(f){
  document.querySelector("#detail-kicker").textContent=f.tag+" · "+f.year;
  document.querySelector("#detail-meta").textContent=f.genre+" / Original catalogue language: "+f.language;
  document.querySelector("#detail-synopsis").textContent=f.synopsis;
+ document.querySelector("#detail-year").textContent=f.year;
+ document.querySelector("#detail-genre").textContent=f.genre;
+ document.querySelector("#detail-language-value").textContent=f.language;
+ document.querySelector("#detail-runtime").textContent=f.runtime||"Not added";
+ document.querySelector("#detail-country").textContent=f.country||"Not added";
+ document.querySelector("#detail-director").textContent=f.director||"Not added";
+ document.querySelector("#detail-cast").textContent=f.cast||"Not added";
+ document.querySelector("#detail-rating").textContent=f.rating||"Not rated";
  const poster=document.querySelector("#detail-poster");
  poster.style.setProperty("--tone",f.tone);poster.dataset.mark=f.mark;poster.textContent=f.title;
  document.querySelector("#preview-wrap").hidden=true;
