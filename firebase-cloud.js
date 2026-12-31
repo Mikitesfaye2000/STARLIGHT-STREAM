@@ -58,6 +58,24 @@
   if(activeUid===user.uid)remoteLoaded=true;
  }
  window.STARLIGHT_CLOUD={db,uid:null,admin:false,profileReady:false};
+ window.STARLIGHT_CLOUD.initializeCatalogue=async localFilms=>{
+  if(!window.STARLIGHT_CLOUD.admin)throw new Error("admin-required");
+  const ref=db.collection("catalogue");
+  const existing=await ref.limit(1).get();
+  if(!existing.empty)return false;
+  const batch=db.batch();
+  (Array.isArray(localFilms)?localFilms:[]).forEach(film=>{
+   const id=String(film.id);
+   batch.set(ref.doc(id),{
+    id,title:String(film.title||"").slice(0,90),genre:String(film.genre||"").slice(0,40),
+    year:Number(film.year),language:String(film.language||"").slice(0,40),
+    synopsis:String(film.synopsis||"").slice(0,700),tone:String(film.tone||"#354c70"),
+    mark:String(film.mark||"✦"),tag:String(film.tag||"NEW")
+   });
+  });
+  if((localFilms||[]).length)await batch.commit();
+  return true;
+ };
  window.STARLIGHT_CLOUD.saveCatalogueFilm=async film=>{
   const current=window.STARLIGHT_CLOUD;
   if(!current.admin||!current.uid)throw new Error("admin-required");
