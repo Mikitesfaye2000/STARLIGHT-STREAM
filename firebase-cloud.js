@@ -1,4 +1,4 @@
-/* STARLIGHT STREAM — Cloud profiles and My List sync */
+/* STARLIGHT STREAM — Cloud profiles, catalogue and admin access */
 (function(){
  "use strict";
  const auth=window.STARLIGHT_AUTH;
@@ -57,9 +57,46 @@
   }
   if(activeUid===user.uid)remoteLoaded=true;
  }
+ window.STARLIGHT_CLOUD={db,uid:null,admin:false,profileReady:false};
+ window.STARLIGHT_CLOUD.saveCatalogueFilm=async film=>{
+  const current=window.STARLIGHT_CLOUD;
+  if(!current.admin||!current.uid)throw new Error("admin-required");
+  const id=String(film.id);
+  const clean={id,title:String(film.title||"").slice(0,90),genre:String(film.genre||"").slice(0,40),year:Number(film.year),language:String(film.language||"").slice(0,40),synopsis:String(film.synopsis||"").slice(0,700),tone:String(film.tone||"#354c70"),mark:String(film.mark||"✦"),tag:String(film.tag||"NEW")};
+  await db.collection("catalogue").doc(id).set(clean,{merge:true});
+ };
+ window.STARLIGHT_CLOUD.deleteCatalogueFilm=async id=>{
+  if(!window.STARLIGHT_CLOUD.admin||!window.STARLIGHT_CLOUD.uid)throw new Error("admin-required");
+  await db.collection("catalogue").doc(String(id)).delete();
+ };
+ async function loadCatalogue(){
+  try{
+   const snap=await db.collection("catalogue").get();
+   if(!snap.empty){
+    const entries=snap.docs.map(doc=>doc.data()).filter(f=>f&&f.id!==undefined&&typeof f.title==="string");
+    if(entries.length)window.dispatchEvent(new CustomEvent("starlight-cloud-catalogue-loaded",{detail:{films:entries}}));
+   }
+  }catch(error){console.warn("Cloud catalogue could not be loaded; using the local demo catalogue.",error);}
+ }
+ loadCatalogue();
  auth.onAuthStateChanged(async user=>{
   activeUid=user?user.uid:null;remoteLoaded=false;clearTimeout(writeTimer);
-  if(!user){window.STARLIGHT_CLOUD=null;return;}
+  if(!user){
+   window.STARLIGHT_CLOUD={db,uid:null,admin:false,profileReady:false};
+   window.dispatchEvent(new CustomEvent("starlight-admin-state",{detail:{admin:false}}));
+   return;
+  }
+  window.STARLIGHT_CLOUD={db,uid:user.uid,admin:false,profileReady:false};
+  try{
+   const adminDoc=await db.collection("admins").doc(user.uid).get();
+   if(activeUid!==user.uid)return;
+   const isAdmin=adminDoc.exists;
+   window.STARLIGHT_CLOUD.admin=isAdmin;
+   window.dispatchEvent(new CustomEvent("starlight-admin-state",{detail:{admin:isAdmin}}));
+  }catch(adminError){
+   console.error("Admin role check failed",adminError);
+   window.dispatchEvent(new CustomEvent("starlight-admin-state",{detail:{admin:false}}));
+  }
   show("Preparing your secure cloud profile…");
   try{
    const ref=db.collection("users").doc(user.uid);
