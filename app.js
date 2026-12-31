@@ -128,22 +128,22 @@ document.querySelector("#open-admin").addEventListener("click",()=>{
  if(!state||!state.admin){alert("Admin access is restricted. Sign in with the authorized administrator account.");return;}
  refreshAdminList();document.querySelector("#admin-dialog").showModal();
 });
-window.addEventListener("starlight-admin-state",async event=>{
- const isAdmin=!!(event.detail&&event.detail.admin);
+function applyAdminState(isAdmin){
  document.querySelector("#open-admin").hidden=!isAdmin;
  if(!isAdmin){
   document.querySelector("#admin-dialog").close();
   document.querySelector("#admin-film-dialog").close();
   return;
  }
- try{
-  const state=window.STARLIGHT_CLOUD;
-  if(state&&state.initializeCatalogue){
-   const initialized=await state.initializeCatalogue(films);
+ const state=window.STARLIGHT_CLOUD;
+ if(state&&state.initializeCatalogue){
+  state.initializeCatalogue(films).then(initialized=>{
    if(initialized)console.info("Initial demo catalogue copied to Firestore.");
-  }
- }catch(error){console.error("Initial catalogue setup failed",error);}
-});
+  }).catch(error=>console.error("Initial catalogue setup failed",error));
+ }
+}
+window.addEventListener("starlight-admin-state",event=>applyAdminState(!!(event.detail&&event.detail.admin)));
+if(window.STARLIGHT_CLOUD&&window.STARLIGHT_CLOUD.admin)applyAdminState(true);
 document.querySelector("#close-admin").addEventListener("click",()=>document.querySelector("#admin-dialog").close());
 document.querySelector("#admin-add-film").addEventListener("click",()=>openAdminEditor(null));
 document.querySelector("#admin-cancel-edit").addEventListener("click",()=>document.querySelector("#admin-film-dialog").close());
