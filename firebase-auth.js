@@ -2,7 +2,7 @@
 (function(){
  "use strict";
  const config={
-  apiKey:"AIzaSyB3L3XP_8g87LP2uknjNgWSb23DOwoHd5Ac",
+  apiKey:"AIzaSyBl3XP_8g87LP2uknjNgWSb23DOwoHd5Ac",
   authDomain:"starlight-stream-becc7.firebaseapp.com",
   projectId:"starlight-stream-becc7",
   storageBucket:"starlight-stream-becc7.firebasestorage.app",
