@@ -123,22 +123,49 @@ function openAdminEditor(f){
  for(const key of ["title","genre","year","language","synopsis"])form.elements[key].value=f?.[key]??"";
  document.querySelector("#admin-film-dialog").showModal();
 }
-document.querySelector("#open-admin").addEventListener("click",()=>{refreshAdminList();document.querySelector("#admin-dialog").showModal();});
+document.querySelector("#open-admin").addEventListener("click",()=>{
+ const state=window.STARLIGHT_CLOUD;
+ if(!state||!state.admin){alert("Admin access is restricted. Sign in with the authorized administrator account.");return;}
+ refreshAdminList();document.querySelector("#admin-dialog").showModal();
+});
+window.addEventListener("starlight-admin-state",event=>{
+ const isAdmin=!!(event.detail&&event.detail.admin);
+ document.querySelector("#open-admin").hidden=!isAdmin;
+ if(!isAdmin){
+  document.querySelector("#admin-dialog").close();
+  document.querySelector("#admin-film-dialog").close();
+ }
+});
 document.querySelector("#close-admin").addEventListener("click",()=>document.querySelector("#admin-dialog").close());
 document.querySelector("#admin-add-film").addEventListener("click",()=>openAdminEditor(null));
 document.querySelector("#admin-cancel-edit").addEventListener("click",()=>document.querySelector("#admin-film-dialog").close());
-document.querySelector("#admin-film-form").addEventListener("submit",e=>{
+document.querySelector("#admin-film-form").addEventListener("submit",async e=>{
  e.preventDefault();const form=e.currentTarget;const id=document.querySelector("#admin-edit-id").value;
- const data={title:form.elements.title.value.trim(),genre:form.elements.genre.value,year:Number(form.elements.year.value),language:form.elements.language.value,synopsis:form.elements.synopsis.value.trim()};
+ const data={title:form.elements.title.value.trim(),genre:form.elements.genre.value,year:Number(form.elements.year.value),language:form.elements.language.value.trim(),synopsis:form.elements.synopsis.value.trim()};
  if(!data.title||!data.synopsis||!Number.isInteger(data.year)||data.year<1888||data.year>2100)return;
- if(id){const index=films.findIndex(f=>String(f.id)===id);if(index>=0)films[index]={...films[index],...data};}
- else films.push({id:Date.now(),...data,tone:"#354c70",mark:"✦",tag:"NEW"});
- persistCatalogue();refreshAdminList();render();document.querySelector("#admin-film-dialog").close();
+ const state=window.STARLIGHT_CLOUD;
+ if(!state||!state.admin||!state.saveCatalogueFilm){alert("Admin cloud connection is not ready. Please sign in again.");return;}
+ const button=form.querySelector('button[type="submit"]');button.disabled=true;
+ try{
+  const existing=id?films.find(f=>String(f.id)===id):null;
+  const film={...(existing||{}),...data,id:id||("film-"+Date.now()),tone:existing?.tone||"#354c70",mark:existing?.mark||"✦",tag:existing?.tag||"NEW"};
+  await state.saveCatalogueFilm(film);
+  const index=films.findIndex(f=>String(f.id)===String(film.id));
+  if(index>=0)films[index]=film;else films.push(film);
+  persistCatalogue();refreshAdminList();render();document.querySelector("#admin-film-dialog").close();
+ }catch(error){console.error("Catalogue save failed",error);alert("Could not save this title to Firestore. Check your connection and admin permissions.");}
+ finally{button.disabled=false;}
 });
 document.querySelector("#admin-film-list").addEventListener("click",e=>{
  const edit=e.target.closest("[data-admin-edit]"),del=e.target.closest("[data-admin-delete]");
  if(edit){const f=films.find(x=>String(x.id)===edit.dataset.adminEdit);if(f)openAdminEditor(f);}
- if(del){const f=films.find(x=>String(x.id)===del.dataset.adminDelete);if(f&&confirm("Delete "+f.title+" from this browser catalogue?")){films=films.filter(x=>x!==f);persistCatalogue();refreshAdminList();render();}}
+ if(del){const f=films.find(x=>String(x.id)===del.dataset.adminDelete);if(f&&confirm("Delete "+f.title+" from the shared STARLIGHT catalogue?")){const state=window.STARLIGHT_CLOUD;if(!state||!state.admin||!state.deleteCatalogueFilm){alert("Admin cloud connection is not ready.");return;}state.deleteCatalogueFilm(f.id).then(()=>{films=films.filter(x=>x!==f);persistCatalogue();refreshAdminList();render();}).catch(error=>{console.error("Catalogue delete failed",error);alert("Could not delete this title from Firestore.");});}}
+});
+window.addEventListener("starlight-cloud-catalogue-loaded",event=>{
+ const incoming=event.detail&&event.detail.films;
+ if(!Array.isArray(incoming)||!incoming.length)return;
+ films=incoming.map((f,index)=>({...f,id:f.id??("cloud-"+index)}));
+ persistCatalogue();render();
 });
 window.addEventListener("starlight-cloud-profiles-loaded",event=>{const incoming=event.detail&&event.detail.profiles;if(!Array.isArray(incoming)||!incoming.length)return;profiles=incoming.filter(p=>p&&typeof p.id==="string"&&typeof p.name==="string"&&Array.isArray(p.watchlist));if(!profiles.length)return;activeProfileId=profiles.some(p=>p.id===event.detail.activeProfileId)?event.detail.activeProfileId:profiles[0].id;saved=currentProfile().watchlist||[];persistProfiles();refreshProfileUI();render();});
 refreshProfileUI();
