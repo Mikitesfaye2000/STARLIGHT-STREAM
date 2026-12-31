@@ -43,6 +43,24 @@
   }finally{$("account-submit").disabled=false;}
  });
  $("account-signout").addEventListener("click",()=>auth.signOut().then(()=>{setMessage("Signed out.");dialog.close();}).catch(error=>setMessage(error.message)));
+ $("google-signin").addEventListener("click",async()=>{
+  const button=$("google-signin");
+  button.disabled=true;setMessage("Connecting to Google securely…");
+  try{
+   const provider=new firebase.auth.GoogleAuthProvider();
+   provider.setCustomParameters({prompt:"select_account"});
+   await auth.signInWithPopup(provider);
+  }catch(error){
+   const messages={
+    "auth/popup-closed-by-user":"Google sign-in was cancelled. You can try again.",
+    "auth/popup-blocked":"Your browser blocked the Google sign-in window. Allow pop-ups and try again.",
+    "auth/operation-not-allowed":"Google sign-in is not enabled in Firebase Authentication yet.",
+    "auth/unauthorized-domain":"This website domain is not authorized in Firebase Authentication.",
+    "auth/account-exists-with-different-credential":"An account already exists with this email. Sign in using its original method first."
+   };
+   setMessage(messages[error.code]||("Google sign-in failed: "+(error.message||error.code)));
+  }finally{button.disabled=false;}
+ });
  auth.onAuthStateChanged(renderUser);
  window.STARLIGHT_AUTH=auth;
 })();
