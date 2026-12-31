@@ -125,11 +125,18 @@
    },{merge:true});
    if(activeUid!==user.uid)return;
    await loadProfiles(user);
-   if(activeUid===user.uid)window.STARLIGHT_CLOUD={db,uid:user.uid,profileReady:true};
+   if(activeUid===user.uid){
+    window.STARLIGHT_CLOUD.uid=user.uid;
+    window.STARLIGHT_CLOUD.profileReady=true;
+    window.STARLIGHT_CLOUD.db=db;
+   }
   }catch(error){
    console.error("Cloud sync setup failed",error);
    if(activeUid!==user.uid)return;
-   window.STARLIGHT_CLOUD={db,uid:user.uid,profileReady:false,error:error.code||"unknown"};
+   window.STARLIGHT_CLOUD.uid=user.uid;
+   window.STARLIGHT_CLOUD.db=db;
+   window.STARLIGHT_CLOUD.profileReady=false;
+   window.STARLIGHT_CLOUD.error=error.code||"unknown";
    show(error.code==="permission-denied"?"Firestore security rules must be published before cloud sync can work.":"Cloud database is not ready yet. Check your connection and Firestore setup.");
   }
  });
